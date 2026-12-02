@@ -472,7 +472,7 @@ function getFilteredItems(){let f=shopCategory==='all'?items.slice():items.filte
 
 function setSort(m,btn){shopSort=m;document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));const activeBtn=btn||document.querySelector('.sort-btn[onclick*="'+m+'"]');if(activeBtn)activeBtn.classList.add('active');renderShop();}
 
-function buildCategories(){const n=document.getElementById('categoriesNav');const savedCategory=localStorage.getItem('shopCategory')||'all';let h='';h+=`<div class="cat-tab ${savedCategory==='all'?'active':''}" data-cat="all" onclick="filterCategory('all',this)">Все <span class="count">${items.length}</span></div>`;categories.forEach(c=>{const cnt=items.filter(i=>i.category===c).length;if(cnt>0){h+=`<div class="cat-tab ${savedCategory===c?'active':''}" data-cat="${c}" onclick="filterCategory('${c}',this)">${catEmojis[c]||'📦'} ${c} <span class="count">${cnt}</span></div>`;}});n.innerHTML=h;}
+function buildCategories(){const n=document.getElementById('categoriesNav');const savedCategory=localStorage.getItem('shopCategory')||'all';let h='';h+=`<div class="cat-tab ${savedCategory==='all'?'active':''}" data-cat="all" onclick="filterCategory('all',this)">Все <span class="count">${items.length}</span></div>`;categories.forEach(c=>{const cnt=items.filter(i=>i.category===c).length;h+=`<div class="cat-tab ${savedCategory===c?'active':''}" data-cat="${c}" onclick="filterCategory('${c}',this)">${catEmojis[c]||'📦'} ${c} <span class="count">${cnt}</span></div>`;});n.innerHTML=h;}
 
 function filterCategory(cat,btn){shopCategory=cat;localStorage.setItem('shopCategory',cat);document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));if(btn)btn.classList.add('active');renderShop();}
 
