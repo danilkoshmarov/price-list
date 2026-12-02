@@ -242,7 +242,7 @@ let currentRole=null,currentCode=null,shopRole=null,gaRole=null;
 let items=[],salesData={},salesHistory=[],pendingSales={},cart=JSON.parse(localStorage.getItem('cart')||'[]');
 let autoSyncQueue=Promise.resolve();
 let shopSort='default',shopCategory=localStorage.getItem('shopCategory')||'all',upsellItem=null,currentImage=null,currentImages=[];
-const categories=['Жижи','Одноразки','Снюсы','Поды','Энергетики'],catEmojis={'Жижи':'💧','Одноразки':'🚬','Снюсы':'👄','Поды':'💨','Энергетики':'🥤'};
+const categories=['Жижи','Одноразки','Снюсы','Поды','Энергетики','Расходники'],catEmojis={'Жижи':'💧','Одноразки':'🚬','Снюсы':'👄','Поды':'💨','Энергетики':'🥤','Расходники':'🧰'};
 let gaParticipants=JSON.parse(localStorage.getItem('ga_participants')||'[]'),gaWinner=JSON.parse(localStorage.getItem('ga_winner')||'null');
 let gaHistory=JSON.parse(localStorage.getItem('ga_history')||'[]'),gaSecretCode=localStorage.getItem('ga_secretCode')||'150420';
 let gaDeadline=localStorage.getItem('ga_deadline')||'2026-12-31T23:59',gaBlocked=JSON.parse(localStorage.getItem('ga_blocked')||'[]');
