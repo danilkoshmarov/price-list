@@ -196,6 +196,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);min-height
 <button onclick="applyPriceFilter()" class="price-btn apply">Применить</button>
 <button onclick="resetFilters()" class="price-btn reset">Сбросить</button>
 </div>
+<div id="mgFilterContainer" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;"></div>
 </div>
 <div class="sort-bar"><button class="sort-btn active" onclick="setSort('default')">📋 Обычно</button><button class="sort-btn" onclick="setSort('price-asc')">💰 Дешевле</button><button class="sort-btn" onclick="setSort('price-desc')">💎 Дороже</button><button class="sort-btn" onclick="setSort('popular')">🔥 Популярнее</button></div>
 <div class="categories-nav" id="categoriesNav"></div>
@@ -456,7 +457,7 @@ function updateShopUI(){const actions=document.getElementById('shopActions');con
 
 function updateGaUI(){const roleEl=document.getElementById('gaRole');if(currentRole==='admin')roleEl.innerHTML='<span class="role-badge role-admin">👑 Админ</span>';else if(currentRole==='moder')roleEl.innerHTML='<span class="role-badge role-moder">👑 Модер</span>';else if(currentRole==='helper')roleEl.innerHTML='<span class="role-badge role-helper">🤝 Хелпер</span>';renderGa();}
 
-function renderMGButtons(){const container=document.getElementById('mgFilterContainer');if(container)container.innerHTML='';mgFilterValue='all';}
+function renderMGButtons(){const container=document.getElementById('mgFilterContainer');if(!container)return;const values=[...new Set(items.map(item=>String(item?.mg??'').trim()).filter(Boolean))].sort((a,b)=>{const na=Number(a.replace(',','.')),nb=Number(b.replace(',','.'));return Number.isFinite(na)&&Number.isFinite(nb)?na-nb:a.localeCompare(b,'ru',{numeric:true});});if(mgFilterValue!=='all'&&!values.includes(String(mgFilterValue)))mgFilterValue='all';const button=(value,label)=>'<button type="button" class="filter-mg'+(String(mgFilterValue)===value?' active':'')+'" data-value="'+escapeHTML(value)+'" onclick="mgFilterClick(this.dataset.value,this)">'+label+'</button>';container.innerHTML=values.length?'<span style="font-size:0.7rem;opacity:0.7;color:var(--text);">⚡ МГ:</span>'+button('all','Все')+values.map(value=>button(value,escapeHTML(value)+' мг')).join(''):'';}
 
 function mgFilterClick(value,btn){mgFilterValue=value;document.querySelectorAll('.filter-mg').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');renderShop();}
 
@@ -468,7 +469,7 @@ function loadShopData(){const saved=localStorage.getItem('priceData');let hasLoc
 
 function restoreBackup(){const b=localStorage.getItem('autoBackup');if(b&&confirm('Восстановить бэкап?')){const d=JSON.parse(b);items=convertItemsToFlavorsArray(d.items);salesData=d.salesData;salesHistory=d.salesHistory;pendingSales=d.pendingSales;saveAllData();updateStats();renderShop();buildCategories();showShopStatus('✅ Восстановлено!');}else showShopStatus('❌ Бэкап не найден');}
 
-function getFilteredItems(){let f=shopCategory==='all'?items.slice():items.filter(i=>i.category===shopCategory);const q=(document.getElementById('shopSearch')?.value||'').trim().toLowerCase();if(q)f=f.filter(i=>String(i.name||'').toLowerCase().includes(q)||(Array.isArray(i.flavors)?i.flavors:[]).some(fl=>String(fl?.name||'').toLowerCase().includes(q)));f=f.filter(i=>{const price=parseInt(i.price,10);return Number.isFinite(price)&&price>=filterPriceMin&&price<=filterPriceMax;});if(shopSort==='price-asc')f.sort((a,b)=>(parseInt(a.price,10)||0)-(parseInt(b.price,10)||0));else if(shopSort==='price-desc')f.sort((a,b)=>(parseInt(b.price,10)||0)-(parseInt(a.price,10)||0));else if(shopSort==='popular')f.sort((a,b)=>(salesData[b.id]?.count||0)-(salesData[a.id]?.count||0));return f;}
+function getFilteredItems(){let f=shopCategory==='all'?items.slice():items.filter(i=>i.category===shopCategory);const q=(document.getElementById('shopSearch')?.value||'').trim().toLowerCase();if(q)f=f.filter(i=>String(i.name||'').toLowerCase().includes(q)||(Array.isArray(i.flavors)?i.flavors:[]).some(fl=>String(fl?.name||'').toLowerCase().includes(q)));if(mgFilterValue!=='all')f=f.filter(i=>String(i?.mg??'').trim()===String(mgFilterValue));f=f.filter(i=>{const price=parseInt(i.price,10);return Number.isFinite(price)&&price>=filterPriceMin&&price<=filterPriceMax;});if(shopSort==='price-asc')f.sort((a,b)=>(parseInt(a.price,10)||0)-(parseInt(b.price,10)||0));else if(shopSort==='price-desc')f.sort((a,b)=>(parseInt(b.price,10)||0)-(parseInt(a.price,10)||0));else if(shopSort==='popular')f.sort((a,b)=>(salesData[b.id]?.count||0)-(salesData[a.id]?.count||0));return f;}
 
 function setSort(m,btn){shopSort=m;document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));const activeBtn=btn||document.querySelector('.sort-btn[onclick*="'+m+'"]');if(activeBtn)activeBtn.classList.add('active');renderShop();}
 
